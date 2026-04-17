@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#f5f5f5;min-height:100vh;padding:20px;}
+.wrap{max-width:880px;margin:0 auto;background:#fff;border-radius:20px;padding:24px 24px 36px;box-shadow:0 2px 20px rgba(0,0,0,0.08);}
+.header{text-align:center;margin-bottom:20px;}
+.header h1{font-family:'Fredoka One',cursive;font-size:38px;color:#222;letter-spacing:1px;}
+.header p{font-size:14px;color:#777;margin-top:4px;}
+.grade-tabs{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+.tab-btn{padding:8px 14px;border-radius:999px;border:2px solid transparent;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;background:#f0f0f0;color:#444;}
+.tab-btn:hover{background:#e0e0e0;}
+.tab-btn.ap{background:#FFB300;color:#4E3000;border-color:#FF8F00;}
+.tab-btn.ak{background:#43A047;color:#fff;border-color:#2E7D32;}
+.tab-btn.a2{background:#1976D2;color:#fff;border-color:#1565C0;}
+.tab-btn.a4{background:#7B1FA2;color:#fff;border-color:#6A1B9A;}
+.tab-btn.a6{background:#B71C1C;color:#fff;border-color:#7F0000;}
+.info-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#f9f9f9;border-radius:12px;margin-bottom:18px;border:1px solid #eee;}
+.gtitle{font-family:'Fredoka One',cursive;font-size:17px;color:#222;}
+.psec{display:flex;align-items:center;gap:8px;font-size:13px;color:#777;}
+.pbar{width:130px;height:10px;background:#e0e0e0;border-radius:999px;overflow:hidden;}
+.pfill{height:100%;border-radius:999px;transition:width .4s;}
+.ctrls{display:flex;gap:7px;}
+.cbtn{padding:6px 13px;border-radius:8px;border:1.5px solid #ccc;background:#fff;color:#333;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
+.cbtn:hover{background:#f0f0f0;}
+.cbtn.share{border-color:#1976D2;color:#1976D2;}
+.cbtn.share:hover{background:#e3f2fd;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:999px;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;}
+.lcard{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2.5px solid transparent;transition:all .2s;position:relative;user-select:none;}
+.lcard:hover:not(.done){transform:scale(1.08);}
+.lcard.done{opacity:.5;cursor:default;border-color:transparent;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.lcard.current{animation:pulse 1.5s infinite;}
+.lcard .bl{font-family:'Fredoka One',cursive;font-size:24px;line-height:1;}
+.lcard .sb{font-size:8px;font-weight:700;text-align:center;line-height:1.2;padding:0 2px;margin-top:1px;}
+.lcard .dd{position:absolute;bottom:3px;right:4px;font-size:10px;}
+.lcard .ck{position:absolute;top:2px;right:4px;font-size:11px;opacity:0;transition:opacity .2s;}
+.lcard.done .ck{opacity:1;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:16px;}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:22px 22px 18px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18);}
+.mtop{text-align:center;margin-bottom:12px;}
+.me{font-size:40px;line-height:1;margin-bottom:3px;}
+.ml{font-family:'Fredoka One',cursive;font-size:56px;line-height:1;margin-bottom:2px;}
+.mth{font-family:'Fredoka One',cursive;font-size:18px;color:#222;margin-bottom:3px;}
+.mco{font-size:12px;color:#888;line-height:1.5;}
+.slbl{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin:11px 0 5px;}
+.gpills{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;}
+.gpill{padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;border:1.5px solid transparent;background:#f0f0f0;color:#666;transition:all .15s;}
+.gpill.sp{background:#FFB300;color:#4E3000;border-color:#FF8F00;}
+.gpill.sk{background:#43A047;color:#fff;border-color:#2E7D32;}
+.gpill.s2{background:#1976D2;color:#fff;border-color:#1565C0;}
+.gpill.s4{background:#7B1FA2;color:#fff;border-color:#6A1B9A;}
+.gpill.s6{background:#B71C1C;color:#fff;border-color:#7F0000;}
+.abox{background:#f7f7f7;border-radius:10px;padding:11px 13px;font-size:13px;color:#333;line-height:1.7;min-height:52px;margin-bottom:10px;}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.ocard{border-radius:10px;border:1.5px solid #ddd;padding:8px 10px;cursor:pointer;background:#fff;transition:all .15s;}
+.ocard:hover{background:#f5f5f5;}
+.ocard .oi{font-size:16px;margin-bottom:2px;}
+.ocard .ot{font-size:12px;font-weight:700;color:#333;margin-bottom:1px;}
+.ocard .od{font-size:11px;color:#888;line-height:1.4;}
+.dbox{border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.65;margin-bottom:10px;border:1.5px solid;}
+.macts{display:flex;flex-direction:column;gap:7px;}
+.mkbtn{display:block;width:100%;padding:11px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;color:#fff;transition:opacity .15s;}
+.mkbtn:hover{opacity:.88;}
+.clbtn{background:none;border:1px solid #ddd;border-radius:8px;padding:8px;font-family:'Nunito',sans-serif;font-size:13px;color:#888;cursor:pointer;width:100%;}
+.clbtn:hover{background:#f5f5f5;}
+.cbanner{display:none;background:#FFD700;color:#3E1A00;text-align:center;padding:14px 20px;border-radius:14px;margin-bottom:16px;font-family:'Fredoka One',cursive;font-size:20px;}
+.cbanner.show{display:block;}
+.dlbl{font-size:12px;color:#aaa;text-align:center;margin-top:12px;}
+.divider{border:none;border-top:1px solid #eee;margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>ABC Countdown</h1><p>Same theme every letter — activities grow with each grade. Click any letter to see options!</p></div>
+  <div class="grade-tabs" id="tabs"></div>
+  <div class="cbanner" id="cbanner">🎉 All 26 letters done — what an amazing year! 🎉</div>
+  <div class="info-bar">
+    <div class="gtitle" id="gtitle"></div>
+    <div class="psec"><span id="ptxt">0 / 26 done</span><div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div></div>
+    <div class="ctrls"><button class="cbtn" onclick="markNext()">Mark next done</button><button class="cbtn share" id="shareBtn" onclick="copyShareLink()">🔗 Copy share link</button><button class="cbtn danger" onclick="resetAll()">Reset</button></div>
+  </div>
+  <div class="agrid" id="grid"></div>
+  <div class="dlbl" id="dlbl"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="mtop"><div class="me" id="me"></div><div class="ml" id="ml"></div><div class="mth" id="mth"></div><div class="mco" id="mco"></div><div id="mdate" style="font-size:12px;font-weight:700;color:#aaa;margin-top:4px;font-family:'Nunito',sans-serif;"></div></div>
+    <div class="slbl">Grade-level activity</div>
+    <div class="gpills" id="gpills"></div>
+    <div class="abox" id="abox"></div>
+    <div id="xsec"></div>
+    <hr class="divider">
+    <div class="slbl">Dress-up day 👗</div>
+    <div class="dbox" id="dbox"></div>
+    <div class="macts"><button class="mkbtn" id="mkbtn"></button><button class="clbtn" onclick="closeModal()">Close</button></div>
+  </div>
+</div>
+
+<script>
+const GS=[
+  {id:'prek',lbl:'PreK / TK',emo:'⭐',col:'#FFB300',tc:'#4E3000',pc:'#FFB300',ac:'ap',sc:'sp'},
+  {id:'k1',lbl:'K – 1st',emo:'📚',col:'#43A047',tc:'#fff',pc:'#43A047',ac:'ak',sc:'sk'},
+  {id:'g23',lbl:'2nd – 3rd',emo:'✏️',col:'#1976D2',tc:'#fff',pc:'#1976D2',ac:'a2',sc:'s2'},
+  {id:'g45',lbl:'4th – 5th',emo:'🚀',col:'#7B1FA2',tc:'#fff',pc:'#7B1FA2',ac:'a4',sc:'s4'},
+  {id:'g68',lbl:'6th – 8th',emo:'🔥',col:'#B71C1C',tc:'#fff',pc:'#C62828',ac:'a6',sc:'s6'},
+];
+const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const LC=['#E53935','#D81B60','#8E24AA','#5E35B1','#3949AB','#1E88E5','#039BE5','#00897B','#43A047','#7CB342','#F9A825','#FB8C00','#E53935','#D81B60','#8E24AA','#5E35B1','#3949AB','#1E88E5','#039BE5','#00897B','#43A047','#7CB342','#F9A825','#FB8C00','#6D4C41','#546E7A'];
+
+const DU={
+  A:{e:'🐾',t:'Animal Day',d:'Dress as your favorite animal — ears, tails, spots welcome!'},
+  B:{e:'📚',t:'Book Character Day',d:'Come dressed as a character from your favorite book! 🥯 Plus: Bagel Breakfast — enjoy bagels with your class to start the day!'},
+  C:{e:'🧢',t:'Crazy Hat / Cape Day',d:'Wear a wild hat or a superhero cape!'},
+  D:{e:'🕺',t:'Decade Day',d:'Dress from a decade — 50s, 70s, 80s, 90s, or Y2K!'},
+  E:{e:'🌍',t:'Earth Tones Day',d:'Wear greens, blues, and browns to celebrate our planet!'},
+  F:{e:'👨‍👩‍👧',t:'Favorite Family Photo Day',d:'Recreate a family photo or dress like a family member you admire!'},
+  G:{e:'🌿',t:'Go Green Day',d:'Wear as much green as you can — the greener the better!'},
+  H:{e:'🎩',t:'Hat Day',d:'Wear any hat you own — the sillier or fancier the better!'},
+  I:{e:'💡',t:'Inventor Day',d:'Dress as a famous inventor or come as your own invention!'},
+  J:{e:'👖',t:'Jeans & Jerseys Day',d:'Rock your favorite jeans and a sports jersey or team tee!'},
+  K:{e:'👑',t:'Kindness Crown Day',d:'Wear a crown or tiara — everyone is royalty when they\'re kind!'},
+  L:{e:'🦁',t:'Lucky Colors Day',d:'Wear your lucky color from head to toe! 🍦 Plus: Shavuot Ice Cream Party — celebrate with ice cream for everyone!'},
+  M:{e:'🪄',t:'Magical Day',d:'Dress as a wizard, fairy, mermaid, or any magical creature!'},
+  N:{e:'🌙',t:'Neon Day',d:'Wear the brightest, most neon outfit you own!'},
+  O:{e:'🌊',t:'Ocean Day',d:'Dress in blues and teals — sea creatures, sailors, surfers welcome!'},
+  P:{e:'🩷',t:'Pink / Purple / Polka Dot Day',d:'Pink, purple, polka dots — pick one or mix all three!'},
+  Q:{e:'🤫',t:'PJ / Quiet Comfort Day',d:'Wear your coziest pajamas or loungewear to school!'},
+  R:{e:'🌈',t:'Rainbow Day',d:'Dress in every color of the rainbow!'},
+  S:{e:'🌟',t:'Superhero Day',d:'Cape up! Dress as your favorite superhero — real or made up!'},
+  T:{e:'👕',t:'Tie-Dye Day',d:'Wear tie-dye, stripes, or the most colorful shirt you own!'},
+  U:{e:'🌍',t:'United Nations Day',d:'Represent a country — wear its colors or traditional clothing!'},
+  V:{e:'🌸',t:'Vintage / Floral Day',d:'Wear something vintage, floral, or nature-inspired!'},
+  W:{e:'💧',t:'Wacky Wednesday',d:'Wear something totally wacky — mismatched, backwards, or inside-out!'},
+  X:{e:'⚡',t:'X-treme Colors Day',d:'Wear the most extreme color combination you can find!'},
+  Y:{e:'💛',t:'Yellow Day',d:'Wear yellow — the color of sunshine and celebration!'},
+  Z:{e:'☀️',t:'Zoom into Summer Day',d:'Wear your best summer outfit — swimsuit cover-ups, beach hats, flip flops, and sunny colors!'},
+};
+
+const AQ={
+  g23:'🐠 Aquarium Day! Visit (or take a virtual tour of) an aquarium. Sketch 3 animals you observe. Write one fact about each and label its habitat zone.',
+  g45:'🦈 Aquarium Day! Pick one animal to research in depth. Write a 3-paragraph report on its adaptations, ecosystem role, and conservation status.',
+  g68:'🔬 Aquarium Day! Choose one species. Create a one-page scientific profile: taxonomy, biome, feeding strategy, one current conservation threat, and a labeled diagram.',
+};
+
+const XO={A:{grades:['g23','g45','g68'],opts:[
+  {id:'aquarium',i:'🐠',t:'Aquarium Day',d:'Field trip or virtual tour with observation and research.'},
+  {id:'standard',i:'📝',t:'Standard Activity',d:'Use the grade-level writing/research activity.'}
+]}};
+
+const TH={
+  A:{e:'🐠',th:'Animals',co:'The living creatures that share our world.',
+    prek:'🐻 Animal Walk! Move like 5 animals — stomp like an elephant, hop like a bunny, slither like a snake, flap like a bird, swim like a fish!',
+    k1:'✏️ Pick your favorite animal. Write 2 sentences and draw it. What does it eat? Where does it live?',
+    g23:'🔬 Research an animal of your choice. Write 5 facts on diet, habitat, and survival. Draw and label it.',
+    g45:'🌿 Choose an endangered animal. Write a 3-paragraph essay on why it\'s endangered and what humans can do. Use 2 sources.',
+    g68:'🧬 Research an animal\'s role in its food web. Write a 4-paragraph analysis: taxonomy, adaptations, ecological interdependencies, and one conservation threat. Include a hand-drawn food web diagram.'},
+  B:{e:'📚🥯',th:'Books + Bagel Breakfast',co:'Stories, words, and a delicious start to the day!',
+    prek:'🥯 Bagel Breakfast Day! Enjoy bagels together, then story time — listen to a picture book and act out your favorite part!',
+    k1:'🥯 Bagel Breakfast Day! Munch your bagel, then share your favorite book in one sentence and draw your favorite character!',
+    g23:'🥯 Bagel Breakfast Day! Fuel up, then write a book review: title, characters, problem, solution. Would you recommend it?',
+    g45:'🥯 Bagel Breakfast Day! Enjoy your bagel, then write a 5-sentence literary analysis identifying the theme and one piece of textual evidence.',
+    g68:'🥯 Bagel Breakfast Day! Start with a bagel, then write a comparative literary analysis of two texts from this year — theme, tone, and structure. 5–6 paragraphs with cited evidence.'},
+  C:{e:'🌍',th:'Community',co:'The people and places that make us belong.',
+    prek:'🏘️ Draw your home and school. Talk about one neighbor or friend in your community.',
+    k1:'🗺️ Draw a map of your neighborhood. Label your home, school, and one other important place.',
+    g23:'📰 Write a short news article about something positive in your school community this year.',
+    g45:'⚖️ Research a community problem. Write a persuasive paragraph proposing a solution using at least one data point.',
+    g68:'🏛️ Identify a real civic issue in your community. Write a 5-paragraph policy proposal: define the problem, provide evidence, propose a solution, address counterarguments, and call to action.'},
+  D:{e:'💃',th:'Dance & Music',co:'Rhythm, movement, and the joy of sound.',
+    prek:'🎵 Dance party! Freeze when the music stops. Make up your own silly dance move!',
+    k1:'🥁 Clap your name\'s rhythm. Clap a classmate\'s. Same or different?',
+    g23:'🎼 Listen to a piece of music. Write 3 sentences on how it makes you feel and what images come to mind.',
+    g45:'🎶 Research a music genre. Write a paragraph on its history and cultural significance.',
+    g68:'🎸 Analyze a song as literature: examine lyrics for figurative language, historical/cultural context, and the artist\'s message. Write a 4-paragraph critical analysis.'},
+  E:{e:'🌱',th:'Environment',co:'Our planet and how we care for it.',
+    prek:'🌿 Nature walk! Collect a leaf, pebble, and one other find. Share your discovery.',
+    k1:'♻️ Draw 3 ways to help the Earth. Write the word for each.',
+    g23:'🌊 Research one environmental problem. Write 4 sentences and one thing kids can do.',
+    g45:'🌍 Write a 4-paragraph essay arguing for one action your school should take to protect the environment.',
+    g68:'⚡ Research a specific environmental policy (carbon tax, plastic bans, renewable energy). Write a 5-paragraph argument for or against it using scientific data and economic reasoning.'},
+  F:{e:'👨‍👩‍👧',th:'Family',co:'The people who love and support us.',
+    prek:'❤️ Draw your family! Tell a friend about each person. Favorite thing to do together?',
+    k1:'✏️ Write 2 sentences about your family. Draw a portrait and label each person.',
+    g23:'📝 Write a personal narrative about your favorite family memory.',
+    g45:'✍️ Interview a family member about something before you were born. Write a 3-paragraph narrative retelling their story.',
+    g68:'📜 Research your family\'s cultural heritage or history. Write a 4-paragraph personal essay connecting your family\'s past to your identity today.'},
+  G:{e:'🌿',th:'Growing & Science',co:'How living things change and develop.',
+    prek:'🌱 Plant a seed! Draw what it looks like today. What do plants need to grow?',
+    k1:'🌻 Draw the plant life cycle: seed → sprout → plant → flower. Label each stage.',
+    g23:'🔬 Research an animal life cycle. Draw and label all stages. Write 2 sentences on what changes most.',
+    g45:'🧬 Compare life cycles of two organisms. Write a paragraph on how growth strategies help each survive.',
+    g68:'🔭 Research cellular growth or mitosis. Write a 4-paragraph scientific explanation of how organisms grow at the cellular level, including what happens when cell division goes wrong.'},
+  H:{e:'🏛️',th:'History',co:'The past that shapes who we are today.',
+    prek:'👴 How is life different from when grandparents were kids? Share one thing that changed.',
+    k1:'📜 Draw school 100 years ago vs. today. Write one difference.',
+    g23:'🗺️ Research a historical event from this year\'s curriculum. Write 3 facts and why it mattered.',
+    g45:'📝 Write a 3-paragraph biographical essay: life, contributions, and lasting impact.',
+    g68:'⚖️ Choose a pivotal turning point in history. Write a 5-paragraph "counterfactual" essay: what if it went differently? Argue what the world might look like today, grounded in historical evidence.'},
+  I:{e:'💡',th:'Inventions',co:'Creative ideas that changed the world.',
+    prek:'🛠️ Build something with blocks or cardboard! Tell the class what your invention does.',
+    k1:'✏️ Draw your own invention. Name it and write 1 sentence about the problem it solves.',
+    g23:'🔧 Research a famous invention. Write 4 sentences: what, who, when, and how it changed life.',
+    g45:'🧠 Design your own invention. Write a 3-paragraph pitch: problem, how it works, why it\'s better.',
+    g68:'🤖 Research an emerging technology (AI, CRISPR, quantum computing). Write a 5-paragraph analysis: how it works, potential benefits, ethical concerns, and your informed opinion.'},
+  J:{e:'😂',th:'Jokes & Laughter',co:'Humor, wordplay, and the science of joy.',
+    prek:'🤣 Share your favorite joke! Why do we laugh when things are funny?',
+    k1:'📝 Write your own knock-knock joke. Share it. What makes something funny?',
+    g23:'🎭 Write 3 original puns using vocab words from this year. Explain why each is funny.',
+    g45:'📖 Research the science of humor. Write a paragraph explaining one theory of comedy with an example.',
+    g68:'🎙️ Study satire as a literary and political tool. Find one satirical piece. Write a 4-paragraph analysis of what it\'s satirizing, how it works, and whether satire is effective social commentary.'},
+  K:{e:'🤝',th:'Kindness',co:'Small acts that make a big difference.',
+    prek:'💛 Do one act of kindness today — share, help, or give a compliment!',
+    k1:'✏️ Write a kind note to someone in your school. Deliver it!',
+    g23:'📝 Write about a time someone showed you kindness and how you paid it forward.',
+    g45:'🌎 Research a kindness movement or charity. Write a 3-paragraph argument for why kindness is essential.',
+    g68:'🌐 Research the psychology of altruism. Write a 5-paragraph essay: is kindness instinctual or learned? Use research and real-world examples.'},
+  L:{e:'🦁🍦',th:'Leadership + Shavuot Ice Cream Party',co:'How we guide and inspire others — celebrated with ice cream!',
+    prek:'🍦 Shavuot Ice Cream Party! Celebrate together, then: everyone leads for 5 minutes — lead the class in a movement activity!',
+    k1:'🍦 Shavuot Ice Cream Party! Enjoy your scoop, then draw a leader you admire and write 1 sentence about why they\'re a good leader.',
+    g23:'🍦 Shavuot Ice Cream Party! Celebrate, then write about a time you showed leadership at school, home, or with friends.',
+    g45:'🍦 Shavuot Ice Cream Party! Then: research a great leader and write a 4-paragraph essay on their style, decisions, and lasting impact.',
+    g68:'🍦 Shavuot Ice Cream Party! Then: compare two leaders with contrasting styles in a 5-paragraph analytical essay on what made each effective.'},
+  M:{e:'🔢',th:'Math',co:'Numbers, patterns, and problem-solving.',
+    prek:'🔢 Count everything! Windows, chairs, classmates. Practice counting to 20!',
+    k1:'➕ Write 5 addition and 5 subtraction facts. Illustrate one.',
+    g23:'📊 Survey 10 classmates. Make a tally chart and bar graph. Write 2 conclusions.',
+    g45:'📐 Find a real-world math problem from a news article. Write the problem, solution, and explain each step.',
+    g68:'📈 Find a real dataset (census, sports stats, climate data). Calculate mean, median, mode, and range. Write a paragraph interpreting what the data reveals.'},
+  N:{e:'🌙',th:'Nature & Sky',co:'The wonders of the world around and above us.',
+    prek:'⭐ Look outside! Draw the sky and one thing you notice in nature.',
+    k1:'🌤️ Draw daytime vs. nighttime skies. Label sun, moon, clouds, stars.',
+    g23:'🌙 Draw all 8 moon phases in order and label each. How long is one full cycle?',
+    g45:'🔭 Choose a natural phenomenon. Write a 3-paragraph explanation of the science behind it.',
+    g68:'🌌 Research a current astronomy topic (black holes, exoplanets, dark matter, James Webb). Write a 5-paragraph science communication piece for a general audience and argue why this research matters.'},
+  O:{e:'🌊',th:'Oceans',co:'The deep, mysterious world of water.',
+    prek:'🐠 Name 5 ocean animals! Draw your favorite.',
+    k1:'🐋 Draw an ocean scene with 4 sea creatures. Label each.',
+    g23:'🔬 Research one ocean zone. Write 4 facts about what lives there.',
+    g45:'🌍 Research ocean pollution or coral bleaching. Write a 4-paragraph persuasive essay.',
+    g68:'🌊 Research ocean acidification or sea-level rise. Write a 5-paragraph analysis: causes, measurable effects, projected outcomes, and evaluation of current international policy responses.'},
+  P:{e:'🎨',th:'Poetry & Art',co:'Creative expression through words and images.',
+    prek:'🖍️ Free art time! Draw anything from your imagination. Tell the story behind your picture.',
+    k1:'✏️ Write a simple AABB rhyming poem about your favorite season. Illustrate it!',
+    g23:'📝 Write an acrostic poem using your first name. Each line is a full sentence.',
+    g45:'✍️ Write a 10-line poem using 3 types of figurative language. Label each device.',
+    g68:'🖊️ Write an original poem in a specific form (sonnet, villanelle, free verse, spoken word). Then write a 1-paragraph artist\'s statement explaining your choices of form, imagery, and intent.'},
+  Q:{e:'❓',th:'Questions & Curiosity',co:'The power of wondering and asking why.',
+    prek:'🤔 Ask "why" about something you see today! Try to figure it out together as a class.',
+    k1:'✏️ Write your 3 biggest questions about the world. Draw what one answer might look like.',
+    g23:'🔬 Write a scientific question, a hypothesis, and describe how you could test it.',
+    g45:'📖 Write 5 Socratic questions about a topic you studied this year. Explore one in a paragraph.',
+    g68:'🔍 Research epistemology — how do we know what we know? Write a 4-paragraph reflection on one belief that genuinely changed this year. What changed your thinking and why?'},
+  R:{e:'🌈',th:'Respect & Responsibility',co:'How we treat ourselves, others, and our world.',
+    prek:'🌈 Act out respect! Take turns, listen, say something kind.',
+    k1:'✏️ Write 3 classroom rules about respect. Draw one in action.',
+    g23:'📝 Write about a time you took responsibility for a mistake. What did you learn?',
+    g45:'⚖️ Research the UN Rights of the Child. Write a 3-paragraph essay on one right and why it matters globally.',
+    g68:'📜 Research a historical or contemporary human rights issue. Write a 5-paragraph argument on who is responsible — individuals, governments, or corporations — and what meaningful accountability looks like.'},
+  S:{e:'🌞',th:'Seasons & Weather',co:'The changing world and how it shapes life.',
+    prek:'☀️❄️ Draw one thing to do in each season. Which is your favorite?',
+    k1:'🌦️ Draw all 4 seasons. Write one sentence each. What clothes do you wear?',
+    g23:'🌡️ Research how one animal adapts to seasons. Write 4 sentences about its seasonal behavior.',
+    g45:'🌍 Compare seasons in two hemispheres. Write a paragraph explaining Earth\'s tilt and its effects.',
+    g68:'🌀 Research climate change\'s impact on seasonal patterns. Write a 5-paragraph data-driven analysis: how are seasons shifting, which ecosystems are most affected, and what do climate models predict for 50 years?'},
+  T:{e:'🌳',th:'Trees & Plants',co:'The quiet life force of the natural world.',
+    prek:'🌳 Hug a tree! Collect a leaf. Draw the tree and give it a name.',
+    k1:'🌱 Draw parts of a tree: roots, trunk, branches, leaves. Label and describe each.',
+    g23:'🔬 Research photosynthesis. Write 4 sentences explaining it. Draw a labeled diagram.',
+    g45:'🌿 Research deforestation\'s effects. Write a 4-paragraph argument for protecting forests.',
+    g68:'🧪 Research the chemistry of photosynthesis or the carbon cycle at a molecular level. Write a 5-paragraph explanation connecting plant biology to climate regulation, and evaluate reforestation as a climate solution.'},
+  U:{e:'🌍',th:'Unity & Diversity',co:'How our differences make us stronger together.',
+    prek:'🌎 Name one thing that makes you special! Celebrate what\'s unique about each person.',
+    k1:'✏️ Draw yourself. Write 2 similarities and 2 differences with a classmate.',
+    g23:'🗺️ Research a country different from yours. Write 4 facts: language, food, traditions, geography.',
+    g45:'✍️ Write a 4-paragraph essay arguing that cultural diversity makes communities stronger.',
+    g68:'🌐 Research a specific systemic inequality. Write a 5-paragraph analytical essay on root causes, who is most affected, and what structural changes could address it.'},
+  V:{e:'🏆',th:'Values & Character',co:'The principles that guide how we act.',
+    prek:'💛 Act out kindness, honesty, and courage! Show with your whole body.',
+    k1:'✏️ Write 3 important values. Draw one in action.',
+    g23:'📝 Write about a character from a book who showed strong values. What can you learn?',
+    g45:'📖 Define "integrity." Write a 3-paragraph essay on a real person whose life demonstrates it.',
+    g68:'⚖️ Study a famous ethical dilemma. Write a 5-paragraph philosophical essay arguing the right choice using at least one ethical framework (utilitarianism, deontology, or virtue ethics).'},
+  W:{e:'💧',th:'Water',co:'The most essential resource on Earth.',
+    prek:'💧 Water play! Pour and measure. How many cups fill a big bowl?',
+    k1:'🌧️ Draw the water cycle. Label rain, clouds, sun, and rivers.',
+    g23:'🌊 Draw and label the 4 water cycle stages. Write 2 sentences about why each matters.',
+    g45:'🌍 Research the global water crisis. Write a 4-paragraph persuasive essay on clean water as a human right.',
+    g68:'💧 Research water privatization or a specific water crisis. Write a 5-paragraph investigative essay on the political, economic, and environmental factors involved and evaluate proposed solutions.'},
+  X:{e:'🔬',th:'X-ploring Science',co:'Discovery, experimentation, and asking how things work.',
+    prek:'🧪 Mix baking soda and vinegar. Watch it fizz! What happened? Why?',
+    k1:'🔬 Think of an experiment. Write the question and draw your hypothesis.',
+    g23:'🧪 Design a full experiment: Question → Hypothesis → Materials → Procedure → Expected Results.',
+    g45:'⚗️ Research a famous scientist\'s key experiment. Write a 4-paragraph essay on the discovery and its impact.',
+    g68:'🔭 Research the replication crisis in science or a theory that was overturned. Write a 5-paragraph essay on what this reveals about scientific knowledge and why peer review and skepticism matter.'},
+  Y:{e:'📅',th:'Year in Review',co:'Celebrating how much we\'ve grown.',
+    prek:'⭐ What\'s your favorite memory from this year? Draw it and share!',
+    k1:'📝 Draw 3 favorite memories from this year. Write one sentence about each.',
+    g23:'📅 Create a personal timeline of 6 important things from this school year.',
+    g45:'✍️ Write a 5-paragraph "Year in Review" essay: learning, challenge, proud moment, growth, and goals.',
+    g68:'🎓 Write a 5-paragraph personal essay: "The year I started thinking differently." What belief changed this year, what caused it, and what does it mean for who you\'re becoming?'},
+  Z:{e:'☀️',th:'Zoom into Summer',co:'The finish line — celebrate how far you\'ve come and what\'s ahead!',
+    prek:'🎉 Summer Party! Draw your favorite thing to do in summer. Share with the class. You finished ALL 26 letters — amazing!',
+    k1:'☀️ Draw your perfect summer day from morning to night. Write one sentence about what you\'re most excited for this summer!',
+    g23:'🌊 Write a "Summer Bucket List" — 5 things you want to do, learn, read, or try this summer. Draw one of them!',
+    g45:'📝 Write a letter to your future self to open on the first day of school next year. What do you hope to remember? What are you excited to become?',
+    g68:'🌍 Write a personal manifesto — a bold declaration of what you believe, what you stand for, and who you intend to be going into next year. Minimum 5 paragraphs. This is your voice. Make it count.'},
+};
+
+const DATES={A:'May 6',B:'May 7',C:'May 8',D:'May 9',E:'May 12',F:'May 13',G:'May 14',H:'May 15',I:'May 16',J:'May 19',K:'May 20',L:'May 21',M:'May 22',N:'May 27',O:'May 28',P:'May 29',Q:'May 30',R:'Jun 2',S:'Jun 3',T:'Jun 4',U:'Jun 5',V:'Jun 6',W:'Jun 9',X:'Jun 10',Y:'Jun 11',Z:'Jun 12'};
+function isToday(L){const d=new Date(),mo=d.getMonth()+1,dy=d.getDate();const[mon,day]=DATES[L].split(' ');const mm={May:5,Jun:6};return mm[mon]===mo&&parseInt(day)===dy;}
+
+let ag='prek',comp={},sel=null,mg=null,sopt={};
+function encodeState(){
+  // Encode as: gradeId:ABCDE... for each grade that has completions
+  const parts=GS.map(g=>{
+    const letters=AL.filter(l=>comp[g.id][l]).join('');
+    return letters?g.id+':'+letters:'';
+  }).filter(Boolean);
+  return parts.join('|');
+}
+
+function decodeState(str){
+  GS.forEach(g=>{comp[g.id]={};});
+  if(!str)return;
+  str.split('|').forEach(part=>{
+    const idx=part.indexOf(':');
+    if(idx<0)return;
+    const gid=part.slice(0,idx),letters=part.slice(idx+1);
+    if(comp[gid]===undefined)return;
+    letters.split('').forEach(l=>{if(AL.includes(l))comp[gid][l]=true;});
+  });
+}
+
+function save(){
+  const encoded=encodeState();
+  const url=window.location.href.split('#')[0]+(encoded?'#'+encoded:'');
+  history.replaceState(null,'',url);
+  // Also save to localStorage as fallback
+  try{localStorage.setItem('abc_v5',encoded);}catch(e){}
+}
+
+function load(){
+  GS.forEach(g=>{comp[g.id]={};});
+  // Try URL hash first
+  const hash=window.location.hash.slice(1);
+  if(hash){decodeState(decodeURIComponent(hash));return;}
+  // Fall back to localStorage
+  try{const s=localStorage.getItem('abc_v5');if(s)decodeState(s);}catch(e){}
+}
+
+function copyShareLink(){
+  const encoded=encodeState();
+  const url=window.location.href.split('#')[0]+(encoded?'#'+encoded:'');
+  navigator.clipboard.writeText(url).then(()=>{
+    showToast('Link copied! Share it with your class 🎉');
+  }).catch(()=>{
+    // Fallback for browsers without clipboard API
+    const ta=document.createElement('textarea');
+    ta.value=url;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+    showToast('Link copied! Share it with your class 🎉');
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show';
+  setTimeout(()=>{t.className='toast';},3000);
+}
+
+function buildTabs(){
+  const t=document.getElementById('tabs');t.innerHTML='';
+  GS.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(ag===g.id?' '+g.ac:'');
+    b.textContent=g.emo+' '+g.lbl;
+    b.onclick=()=>{ag=g.id;buildTabs();renderGrid();renderInfo();};
+    t.appendChild(b);
+  });
+}
+
+function renderInfo(){
+  const g=GS.find(x=>x.id===ag);
+  document.getElementById('gtitle').textContent=g.lbl;
+  const done=Object.keys(comp[ag]).length;
+  document.getElementById('ptxt').textContent=done+' / 26 done';
+  document.getElementById('pfill').style.width=Math.round(done/26*100)+'%';
+  document.getElementById('pfill').style.background=g.pc;
+  const left=26-done;
+  document.getElementById('dlbl').textContent=left>0?left+' letter'+(left>1?'s':'')+' remaining — keep counting down!':'';
+  document.getElementById('cbanner').className='cbanner'+(done>=26?' show':'');
+}
+
+function renderGrid(){
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  const done=comp[ag],first=AL.find(l=>!done[l]);
+  AL.forEach((L,i)=>{
+    const isDone=!!done[L],isCur=L===first,col=LC[i],t=TH[L],today=isToday(L);
+    const c=document.createElement('div');
+    c.className='lcard'+(isDone?' done':'')+(isCur?' current':' todo');
+    c.style.background=isDone?'#f0f0f0':col+'22';
+    c.style.borderColor=isDone?'transparent':today?col:col+'66';
+    if(today&&!isDone){c.style.borderColor=col;c.style.borderWidth='3px';c.style.background=col+'33';}
+    if(isCur&&!today){c.style.background=col+'33';c.style.boxShadow='0 0 0 3px '+col+'88';}
+    if(!isDone)c.onclick=()=>openModal(L);
+    const dateColor=isDone?'#bbb':today?col:col+'99';
+    c.innerHTML='<div class="bl" style="color:'+(isDone?'#bbb':col)+'">'+L+'</div>'
+      +'<div class="sb" style="color:'+(isDone?'#bbb':col)+'bb">'+t.th+'</div>'
+      +'<div style="font-size:8px;font-weight:700;color:'+dateColor+';margin-top:1px;font-family:\'Nunito\',sans-serif;">'+DATES[L]+(today?' ★':'')+'</div>'
+      +(DU[L]&&!isDone?'<div class="dd">👗</div>':'')
+      +'<div class="ck" style="color:'+col+'">✓</div>';
+    grid.appendChild(c);
+  });
+}
+
+function buildPills(L){
+  const p=document.getElementById('gpills');p.innerHTML='';
+  GS.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='gpill'+(mg===g.id?' '+g.sc:'');
+    b.textContent=g.emo+' '+g.lbl;
+    b.onclick=()=>{mg=g.id;refreshModal(L);};
+    p.appendChild(b);
+  });
+}
+
+function refreshModal(L){
+  buildPills(L);
+  const opt=sopt[L];
+  document.getElementById('abox').textContent=(opt==='aquarium'&&AQ[mg])?AQ[mg]:TH[L][mg];
+  renderXOpts(L);
+  updateMarkBtn(L);
+}
+
+function renderXOpts(L){
+  const sec=document.getElementById('xsec');sec.innerHTML='';
+  const x=XO[L];if(!x||!x.grades.includes(mg))return;
+  const lbl=document.createElement('div');lbl.className='slbl';lbl.textContent='Choose activity type';sec.appendChild(lbl);
+  const g=document.createElement('div');g.className='ogrid';
+  if(!sopt[L])sopt[L]='standard';
+  x.opts.forEach(o=>{
+    const c=document.createElement('div');
+    c.className='ocard'+(sopt[L]===o.id?' selected':'');
+    const col=LC[AL.indexOf(L)];
+    if(sopt[L]===o.id){c.style.borderColor=col;c.style.background='#f0f8ff';}
+    c.innerHTML='<div class="oi">'+o.i+'</div><div class="ot">'+o.t+'</div><div class="od">'+o.d+'</div>';
+    c.onclick=()=>{sopt[L]=o.id;document.getElementById('abox').textContent=(o.id==='aquarium'&&AQ[mg])?AQ[mg]:TH[L][mg];renderXOpts(L);};
+    g.appendChild(c);
+  });
+  sec.appendChild(g);
+}
+
+function updateMarkBtn(L){
+  const g=GS.find(x=>x.id===ag),btn=document.getElementById('mkbtn'),isDone=!!comp[ag][L];
+  btn.style.background=g.col;btn.style.color=g.tc;
+  if(isDone){btn.textContent='Unmark "'+L+'" for '+g.lbl;btn.onclick=unmark;}
+  else{btn.textContent='Mark "'+L+'" done for '+g.lbl;btn.onclick=markDone;}
+}
+
+function openModal(L){
+  sel=L;mg=ag;
+  const t=TH[L],i=AL.indexOf(L),col=LC[i];
+  document.getElementById('me').textContent=t.e;
+  document.getElementById('ml').textContent=L;
+  document.getElementById('ml').style.color=col;
+  document.getElementById('mth').textContent=t.th;
+  document.getElementById('mco').textContent=t.co;
+  document.getElementById('mdate').textContent=DATES[L]+(isToday(L)?' — Today! ★':'');
+  refreshModal(L);
+  const d=DU[L],db=document.getElementById('dbox');
+  db.style.background=col+'18';db.style.borderColor=col+'55';
+  db.innerHTML=d?'<span style="font-size:14px">'+d.e+'</span> <strong>'+d.t+'</strong><br><span style="font-size:11px;color:#888">'+d.d+'</span>':'No dress-up theme set.';
+  document.getElementById('overlay').className='overlay show';
+}
+
+function overlayClick(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function markDone(){if(!sel)return;comp[ag][sel]=true;save();renderGrid();renderInfo();closeModal();}
+function unmark(){if(!sel)return;delete comp[ag][sel];save();renderGrid();renderInfo();closeModal();}
+function markNext(){const done=comp[ag],next=AL.find(l=>!done[l]);if(!next)return;comp[ag][next]=true;save();renderGrid();renderInfo();}
+function resetAll(){if(!confirm('Reset all progress for this class?'))return;comp[ag]={};save();renderGrid();renderInfo();}
+function closeModal(){document.getElementById('overlay').className='overlay';sel=null;}
+
+load();buildTabs();renderGrid();renderInfo();
+</script>
+</body>
+</html>
